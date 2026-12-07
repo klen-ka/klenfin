@@ -688,6 +688,8 @@
         fetchSingleNbrbRate('RUB'),
       ]);
 
+      if (!ui.currentUser) return;
+
       let updated = false;
       const nextRates = { ...state.rates, BYN: 1 };
 
@@ -700,7 +702,7 @@
         updated = true;
       }
 
-      if (updated) {
+      if (updated && ui.currentUser) {
         state.rates = nextRates;
         state.updatedAt = new Date().toISOString();
         persistLocalState();
@@ -3520,6 +3522,45 @@
     }
   }
 
+  function clearClientSessionData() {
+    if (ui.cloudSaveTimer) {
+      clearTimeout(ui.cloudSaveTimer);
+      ui.cloudSaveTimer = null;
+    }
+    ui.cloudSaveSeq += 1;
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LAST_USER_KEY);
+    } catch {
+      // Ignore storage access restrictions
+    }
+
+    ui.currentUser = null;
+    ui.authenticatingUserId = null;
+    ui.syncStatus = 'idle';
+    ui.syncErrorText = '';
+    ui.lastSyncedAt = null;
+    ui.activeTab = 'incomes';
+    ui.selectedMonth = getCurrentMonthISO();
+    ui.planningMonth = getCurrentMonthISO();
+    ui.closedDebtsExpanded = false;
+    ui.payFormAmount = '';
+    ui.payFormDate = getTodayISO();
+
+    applyStateObject(createDefaultState());
+    resetTransientUiState();
+    renderAll();
+
+    if (els.authEmail) {
+      els.authEmail.value = '';
+    }
+    if (els.authPassword) {
+      els.authPassword.value = '';
+    }
+    setAuthError('');
+  }
+
   async function handleLogout() {
     closeCalendar();
     closeSourceSuggestions();
@@ -3531,16 +3572,7 @@
       await flushCloudSave();
     }
 
-    if (ui.cloudSaveTimer) {
-      clearTimeout(ui.cloudSaveTimer);
-      ui.cloudSaveTimer = null;
-    }
-
-    ui.currentUser = null;
-    ui.authenticatingUserId = null;
-    ui.syncStatus = 'idle';
-    ui.syncErrorText = '';
-    ui.lastSyncedAt = null;
+    clearClientSessionData();
 
     if (supabaseClient) {
       try {
@@ -3550,10 +3582,6 @@
       }
     }
 
-    if (els.authPassword) {
-      els.authPassword.value = '';
-    }
-    setAuthError('');
     setAuthView('login');
     refreshIcons();
   }
@@ -3572,17 +3600,9 @@
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
-        if (ui.cloudSaveTimer) {
-          clearTimeout(ui.cloudSaveTimer);
-          ui.cloudSaveTimer = null;
+        if (ui.currentUser || ui.authView !== 'login') {
+          clearClientSessionData();
         }
-        ui.currentUser = null;
-        ui.authenticatingUserId = null;
-        ui.syncStatus = 'idle';
-        ui.lastSyncedAt = null;
-        ui.syncErrorText = '';
-        closeMobileRailMenu();
-        setAuthError('');
         setAuthView('login');
         refreshIcons();
         return;
