@@ -1,0 +1,157 @@
+/* Tight Apple/iOS-inspired Bento Grid UI Kit */
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+  width: 100%;
+  position: relative;
+  overscroll-behavior-x: none;
+}
+
+html,
+body,
+button,
+a {
+  touch-action: manipulation;
+}
+
+html,
+body,
+input,
+button,
+select,
+textarea {
+  font-family: "Onest", sans-serif;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Remove default number input spinners for cleaner merged amount+currency field */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Icon Rail Tab Navigation */
+.tab-btn {
+  background-color: #ffffff;
+  color: #525252;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.tab-btn:hover:not(.active) {
+  color: #111111;
+  transform: translateY(-1px);
+}
+
+.tab-btn.active {
+  background-color: #111111;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.18);
+}
+
+@media (max-width: 1023px) {
+  .tab-btn:not(.active) {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .tab-btn:not(.active):hover {
+    background-color: #f5f6f8;
+    transform: none;
+  }
+}
+
+/* Icon Rail Hover Tooltip */
+.rail-tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  white-space: nowrap;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 40;
+}
+
+.group:hover .rail-tooltip,
+.group:focus-within .rail-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Base Currency & Segmented Switchers */
+.currency-pill-btn,
+.seg-pill-btn {
+  color: #737373;
+  background-color: transparent;
+}
+
+.currency-pill-btn:hover:not(.active),
+.seg-pill-btn:hover:not(.active) {
+  color: #111111;
+}
+
+.currency-pill-btn.active,
+.seg-pill-btn.active {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+/* Subtle row highlight for editing state */
+.income-row-editing {
+  background-color: #f5f6f8;
+}
+
+/* Daily Activity Vertical Pill Bars */
+.activity-day-bar {
+  transition: transform 0.15s ease, background-color 0.15s ease, height 0.2s ease;
+}
+
+.activity-day-bar[data-has-income="true"]:hover,
+.activity-day-bar[data-has-income="true"]:focus-visible {
+  transform: scaleY(1.06);
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+
+/* Hero Banner Frosted Glass Badge (with Safari iOS prefix) */
+.hero-glass-badge {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}

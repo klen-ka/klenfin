@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Мои финансы — Личный кабинет</title>
+  <meta name="theme-color" content="#F5F6F8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Финансы">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png?v=4">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Onest', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans bg-[#F1F3F5] text-neutral-900 antialiased min-h-screen w-full max-w-full overflow-x-hidden">
+
+  <!-- Minimalist Initial Session Loading Screen -->
+  <div id="auth-loading-screen" class="min-h-screen w-full max-w-full overflow-x-hidden flex items-center justify-center p-6">
+    <div class="flex flex-col items-center gap-3">
+      <img src="./icon.png?v=4" alt="Мои финансы" class="w-12 h-12 object-contain">
+      <div class="inline-flex items-center gap-2 text-xs font-normal text-neutral-500">
+        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+        <span>Загрузка…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner-only Login Screen -->
+  <div id="auth-login-screen" class="hidden min-h-screen w-full max-w-full overflow-x-hidden items-center justify-center p-6">
+    <div class="w-full max-w-[380px] bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+      <div class="flex flex-col items-center text-center mb-6">
+        <img src="./icon.png?v=4" alt="Мои финансы" class="w-12 h-12 object-contain mb-3">
+        <h1 class="text-[22px] leading-tight font-semibold tracking-tight text-neutral-900">
+          Вход
+        </h1>
+      </div>
+
+      <form id="auth-login-form" class="flex flex-col gap-2.5" novalidate>
+        <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+          <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+          </div>
+          <input
+            type="email"
+            id="auth-email"
+            aria-label="Email"
+            autocomplete="email"
+            placeholder="Email"
+            required
+            class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+          >
+        </div>
+
+        <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+          <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <input
+            type="password"
+            id="auth-password"
+            aria-label="Пароль"
+            autocomplete="current-password"
+            placeholder="Пароль"
+            required
+            class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+          >
+        </div>
+
+        <div
+          id="auth-error"
+          role="alert"
+          class="hidden rounded-[14px] bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-600"
+        ></div>
+
+        <div class="pt-0.5">
+          <button
+            type="submit"
+            id="auth-submit-btn"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 hover:bg-neutral-800 active:bg-black disabled:opacity-60 text-white font-medium text-sm px-5 py-2.5 transition cursor-pointer"
+          >
+            <span id="auth-submit-text">Войти</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Application Shell -->
+  <div id="app-shell" class="hidden w-full max-w-full overflow-x-clip">
+
+    <!-- Left Icon Rail (Desktop) / Floating Bottom Navigation Pill (Mobile < lg) -->
+    <aside class="fixed bottom-4 left-4 right-4 max-w-[calc(100%-2rem)] sm:max-w-[420px] mx-auto px-2.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-black/[0.06] shadow-[0_8px_30px_rgba(0,0,0,0.08)] flex flex-row items-center justify-between gap-1 z-30 lg:bottom-auto lg:right-auto lg:left-0 lg:top-0 lg:h-screen lg:w-[80px] lg:max-w-none lg:mx-0 lg:py-6 lg:px-4 lg:rounded-none lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:shadow-none lg:flex-col">
+      <!-- Top: App Logo (Desktop) -->
+      <img
+        src="./icon.png?v=4"
+        alt="Мои финансы"
+        title="Мои финансы"
+        class="hidden lg:block w-12 h-12 object-contain shrink-0"
+      >
+
+      <!-- Center: 4 Round Section Buttons -->
+      <nav aria-label="Разделы кабинета" class="contents lg:flex lg:flex-col lg:items-center lg:gap-3">
+        <div class="relative group">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-incomes"
+            aria-label="Оплаты и доходы"
+            title="Оплаты и доходы"
+            data-tab="incomes"
+            class="tab-btn active w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition-all cursor-pointer"
+          >
+            <i data-lucide="banknote" class="w-5 h-5"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Оплаты и доходы</span>
+        </div>
+
+        <div class="relative group">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-debts"
+            aria-label="Учёт долгов"
+            title="Учёт долгов"
+            data-tab="debts"
+            class="tab-btn w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition-all cursor-pointer"
+          >
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Учёт долгов</span>
+        </div>
+
+        <div class="relative group">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-planning"
+            aria-label="Планирование"
+            title="Планирование"
+            data-tab="planning"
+            class="tab-btn w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition-all cursor-pointer"
+          >
+            <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Планирование</span>
+        </div>
+
+        <div class="relative group">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-stats"
+            aria-label="Статистика"
+            title="Статистика"
+            data-tab="stats"
+            class="tab-btn w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition-all cursor-pointer"
+          >
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Статистика</span>
+        </div>
+      </nav>
+
+      <!-- Mobile More / Actions Trigger (< lg) -->
+      <div class="relative lg:hidden">
+        <button
+          type="button"
+          id="mobile-nav-more-btn"
+          aria-label="Меню действий"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          title="Меню"
+          class="w-11 h-11 rounded-full flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-[#F5F6F8] transition cursor-pointer"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Mobile Bottom Actions Popover -->
+        <div
+          id="mobile-rail-menu"
+          role="menu"
+          aria-label="Дополнительные действия"
+          class="hidden lg:hidden absolute bottom-full right-0 mb-3 w-[196px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl p-1.5 shadow-lg border border-black/[0.05] z-40 flex-col gap-1"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            id="mobile-export-btn"
+            class="w-full rounded-xl px-3 py-2 text-sm font-normal text-neutral-700 hover:bg-[#F5F6F8] hover:text-neutral-900 flex items-center gap-2.5 text-left transition cursor-pointer"
+          >
+            <i data-lucide="download" class="w-4 h-4 text-neutral-400"></i>
+            <span>Экспорт JSON</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            id="mobile-import-btn"
+            class="w-full rounded-xl px-3 py-2 text-sm font-normal text-neutral-700 hover:bg-[#F5F6F8] hover:text-neutral-900 flex items-center gap-2.5 text-left transition cursor-pointer"
+          >
+            <i data-lucide="upload" class="w-4 h-4 text-neutral-400"></i>
+            <span>Импорт JSON</span>
+          </button>
+          <div class="my-0.5 border-t border-neutral-100"></div>
+          <button
+            type="button"
+            role="menuitem"
+            id="mobile-logout-btn"
+            class="w-full rounded-xl px-3 py-2 text-sm font-normal text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 text-left transition cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Выйти</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom: Export / Import JSON & Logout Round Buttons (Desktop) -->
+      <div class="hidden lg:flex lg:flex-col items-center gap-2.5">
+        <div class="relative group">
+          <button
+            type="button"
+            id="export-json-btn"
+            aria-label="Экспорт JSON"
+            title="Экспорт JSON"
+            class="w-12 h-12 rounded-full bg-white border border-black/[0.04] shadow-[0_4px_14px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:-translate-y-0.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Экспорт JSON</span>
+        </div>
+
+        <div class="relative group">
+          <button
+            type="button"
+            id="import-json-btn"
+            aria-label="Импорт JSON"
+            title="Импорт JSON"
+            class="w-12 h-12 rounded-full bg-white border border-black/[0.04] shadow-[0_4px_14px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:-translate-y-0.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="upload" class="w-4 h-4"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Импорт JSON</span>
+        </div>
+
+        <div class="relative group">
+          <button
+            type="button"
+            id="logout-btn"
+            aria-label="Выйти"
+            title="Выйти"
+            class="w-12 h-12 rounded-full bg-white border border-black/[0.04] shadow-[0_4px_14px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-600 hover:text-rose-600 hover:-translate-y-0.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+          <span class="rail-tooltip hidden lg:flex items-center pointer-events-none">Выйти</span>
+        </div>
+      </div>
+    </aside>
+
+    <input type="file" id="import-json-input" accept="application/json,.json" class="hidden">
+
+    <!-- Main Workspace -->
+    <div class="lg:pl-[80px] min-h-screen w-full min-w-0 max-w-full">
+      <div class="max-w-[1080px] w-full min-w-0 mx-auto px-6 sm:px-8 pt-8 pb-24 lg:pb-8">
+
+        <!-- Workspace Top Bar -->
+        <header id="workspace-header" class="mb-0 w-full min-w-0 max-w-full">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 mb-5 min-w-0 max-w-full">
+            <div class="flex items-center gap-3 min-w-0 max-w-full">
+              <h1 id="workspace-title" class="text-[22px] leading-tight font-semibold tracking-tight text-neutral-900 min-w-0 truncate">
+                Оплаты и доходы
+              </h1>
+              <span id="header-current-month-badge" class="sr-only" aria-hidden="true">
+                <span id="header-current-month-text"></span>
+              </span>
+            </div>
+
+            <!-- Right: Sync Indicator + Compact NBRB Rate + Segmented Base Currency Switcher -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 self-start sm:self-auto min-w-0 max-w-full">
+              <!-- Cloud Sync Status Indicator -->
+              <button
+                type="button"
+                id="sync-status-btn"
+                title="Облако синхронизировано"
+                aria-label="Статус облачной синхронизации"
+                class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-normal text-neutral-400 hover:bg-white/80 transition cursor-default shrink-0"
+              >
+                <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-neutral-300 shrink-0"></span>
+                <span id="sync-icon-idle" class="inline-flex items-center">
+                  <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                </span>
+                <span id="sync-icon-saving" class="hidden items-center">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i>
+                </span>
+                <span id="sync-icon-error" class="hidden items-center text-rose-500">
+                  <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i>
+                </span>
+              </button>
+
+              <div class="inline-flex items-center gap-1 sm:gap-1.5 text-xs font-normal text-neutral-400 min-w-0 max-w-full">
+                <span id="nbrb-rates-text" class="tabular-nums truncate">$ 3.30 · 100 ₽ 3.40</span>
+                <button
+                  type="button"
+                  id="nbrb-refresh-btn"
+                  title="Обновить курсы НБРБ"
+                  aria-label="Обновить курсы НБРБ"
+                  class="p-1 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-white transition cursor-pointer shrink-0"
+                >
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+            <!-- Segmented Currency Switcher -->
+            <div
+              id="base-currency-capsule"
+              role="radiogroup"
+              aria-label="Базовая валюта"
+              class="inline-flex items-center rounded-xl bg-white p-1 border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] shrink-0 max-w-full"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                data-base-currency="BYN"
+                class="currency-pill-btn active rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer"
+              >
+                Br
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-base-currency="RUB"
+                class="currency-pill-btn rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer"
+              >
+                ₽
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-base-currency="USD"
+                class="currency-pill-btn rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer"
+              >
+                $
+              </button>
+
+              <select id="base-currency-select" aria-hidden="true" tabindex="-1" class="sr-only">
+                <option value="BYN">Br</option>
+                <option value="RUB">₽</option>
+                <option value="USD">$</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        </header>
+
+      <!-- Main Tab Panels -->
+      <main class="w-full min-w-0 max-w-full">
+        <!-- TAB 1: Оплаты и доходы (Hero Banner + Tight Bento 2-Column Grid) -->
+        <section id="panel-incomes" role="tabpanel" class="tab-panel w-full min-w-0 max-w-full space-y-2.5">
+          <!-- Focal Hero Banner: Earned this month -->
+          <div class="relative overflow-hidden rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] bg-white p-6 min-h-[144px] sm:min-h-[168px] flex flex-col justify-center w-full min-w-0 max-w-full">
+            <img
+              src="./banner-income.jpg"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover object-[20%_center] sm:object-center pointer-events-none select-none"
+            >
+            <div class="relative z-10 min-w-0 max-w-full sm:max-w-[55%] flex flex-col items-start">
+              <span class="text-sm font-normal text-neutral-600 mb-1.5">Заработано в этом месяце</span>
+              <div id="kpi-earned-month" class="text-[28px] sm:text-[36px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums whitespace-nowrap max-w-full">
+                0 Br
+              </div>
+              <span
+                id="kpi-earned-month-sub"
+                class="hero-glass-badge mt-3 inline-flex items-center rounded-lg bg-white/40 backdrop-blur-md border border-white/50 px-2.5 py-1 text-xs font-medium text-neutral-900 w-fit"
+              >
+                0 поступлений
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+            <!-- Left Column (lg:col-span-5, gap-2.5) -->
+            <div class="min-w-0 lg:col-span-5 flex flex-col gap-2.5">
+
+              <!-- Bento Card: Quick Add / Edit Form (rounded-[20px], p-6, rounded-[14px] inputs) -->
+              <div class="bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+                <div id="income-form-header" class="hidden items-center justify-between mb-3">
+                  <h2 id="income-form-title" class="text-sm font-medium text-neutral-900 flex items-center gap-2">
+                    <i data-lucide="pencil" class="w-4 h-4 text-neutral-900"></i>
+                    <span>Редактировать поступление</span>
+                  </h2>
+                  <button
+                    type="button"
+                    id="income-cancel-edit"
+                    class="text-xs font-medium text-neutral-500 hover:text-neutral-900 px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-neutral-200/70 transition-colors cursor-pointer"
+                  >
+                    Отмена
+                  </button>
+                </div>
+
+                <input type="hidden" id="income-edit-id" value="">
+
+                <form id="income-form" class="flex flex-col gap-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <!-- Custom Date Picker -->
+                    <div class="sm:col-span-5 relative" id="date-picker-wrapper">
+                      <input type="hidden" id="income-date" required>
+                      <button
+                        type="button"
+                        id="income-date-trigger"
+                        aria-label="Выбрать дату"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        class="w-full flex items-center gap-2.5 rounded-[14px] bg-[#F5F6F8] hover:bg-neutral-200/60 px-3.5 py-2.5 text-sm font-normal text-neutral-900 focus:bg-white focus:ring-2 focus:ring-neutral-900/15 focus:outline-none transition cursor-pointer"
+                      >
+                        <i data-lucide="calendar" class="w-4 h-4 text-neutral-400 shrink-0"></i>
+                        <span id="income-date-display" class="truncate tabular-nums">Сегодня</span>
+                      </button>
+                    </div>
+
+                    <!-- Merged Amount + Custom Currency Popover -->
+                    <div class="sm:col-span-7 relative" id="currency-picker-wrapper">
+                      <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                        <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                          <i data-lucide="banknote" class="w-4 h-4"></i>
+                        </div>
+                        <input
+                          type="number"
+                          id="income-amount"
+                          aria-label="Сумма"
+                          step="0.01"
+                          min="0.01"
+                          placeholder="0"
+                          required
+                          class="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm font-normal text-neutral-900 tabular-nums placeholder:text-neutral-400 focus:outline-none"
+                        >
+                        <button
+                          type="button"
+                          id="income-currency-trigger"
+                          aria-label="Выбрать валюту"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                          class="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-3.5 py-2.5 text-sm font-normal text-neutral-900 hover:text-neutral-600 focus:outline-none transition cursor-pointer"
+                        >
+                          <span id="income-currency-display">Br</span>
+                          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-neutral-400"></i>
+                        </button>
+
+                        <select id="income-currency" aria-hidden="true" tabindex="-1" class="sr-only">
+                          <option value="BYN">Br</option>
+                          <option value="RUB">₽</option>
+                          <option value="USD">$</option>
+                        </select>
+                      </div>
+
+                      <!-- Custom Currency Popover -->
+                      <div
+                        id="currency-picker-popover"
+                        role="listbox"
+                        aria-label="Валюта"
+                        class="hidden flex-col gap-1 absolute right-0 top-full mt-2 w-[88px] bg-white rounded-2xl p-1.5 shadow-lg border border-black/[0.05] z-40"
+                      >
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="true"
+                          data-currency-option="BYN"
+                          class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                        >
+                          Br
+                        </button>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="false"
+                          data-currency-option="RUB"
+                          class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                        >
+                          ₽
+                        </button>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="false"
+                          data-currency-option="USD"
+                          class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                        >
+                          $
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Source / Client with Smart Autocomplete Popover -->
+                  <div class="relative" id="income-source-wrapper">
+                    <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                      <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                      </div>
+                      <input
+                        type="text"
+                        id="income-source"
+                        aria-label="Источник или клиент"
+                        aria-autocomplete="list"
+                        aria-controls="income-source-popover"
+                        aria-expanded="false"
+                        autocomplete="off"
+                        maxlength="120"
+                        placeholder="Источник или клиент"
+                        required
+                        class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                      >
+                    </div>
+
+                    <div
+                      id="income-source-popover"
+                      role="listbox"
+                      aria-label="Популярные источники"
+                      class="hidden flex-col gap-1 absolute left-0 right-0 top-full mt-2 bg-white rounded-[16px] p-1.5 shadow-lg border border-black/[0.05] z-40"
+                    >
+                      <div id="income-source-options" class="flex flex-col gap-0.5 max-h-[220px] overflow-y-auto"></div>
+                      <button
+                        type="button"
+                        id="income-source-show-all"
+                        class="hidden w-full rounded-xl px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900 hover:bg-[#F5F6F8] text-center transition cursor-pointer"
+                      ></button>
+                    </div>
+                  </div>
+
+                  <!-- Comment -->
+                  <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                    <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                      <i data-lucide="message-square" class="w-4 h-4"></i>
+                    </div>
+                    <input
+                      type="text"
+                      id="income-comment"
+                      aria-label="Комментарий"
+                      maxlength="240"
+                      placeholder="Комментарий"
+                      class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                    >
+                  </div>
+
+                  <!-- Black Capsule Submit Button -->
+                  <div class="pt-0.5">
+                    <button
+                      type="submit"
+                      id="income-submit-btn"
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 hover:bg-neutral-800 active:bg-black text-white font-medium text-sm px-5 py-2.5 transition cursor-pointer"
+                    >
+                      <i data-lucide="check" class="w-4 h-4"></i>
+                      <span>Добавить</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Bento Card: Daily Activity Vertical Pill Bars (rounded-[20px], p-6) -->
+              <div class="bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+                <span id="activity-month-label" class="sr-only" aria-hidden="true"></span>
+                <div id="income-activity-strip" class="flex items-end gap-[2px] sm:gap-[3px] h-[80px] w-full min-w-0 overflow-hidden"></div>
+              </div>
+            </div>
+
+            <!-- Right Column (lg:col-span-7): Stretched Bento Card for Incomes List (h-full, rounded-[20px], p-6) -->
+            <div class="min-w-0 max-w-full lg:col-span-7 h-full flex flex-col bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <!-- Responsive Header & Filter Bar -->
+              <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-neutral-100 min-w-0 max-w-full">
+                <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+                  <!-- Custom Month Switcher -->
+                  <div class="inline-flex items-center rounded-lg bg-[#F5F6F8] p-0.5 shrink-0 max-w-full">
+                    <button
+                      type="button"
+                      id="income-month-prev"
+                      aria-label="Предыдущий месяц"
+                      class="w-7 h-7 rounded-md flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-white transition cursor-pointer"
+                    >
+                      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <span
+                      id="income-month-label"
+                      class="px-1.5 sm:px-2 text-xs font-medium text-neutral-700 min-w-[96px] sm:min-w-[104px] text-center whitespace-nowrap select-none"
+                    >
+                      Декабрь 2026
+                    </span>
+                    <button
+                      type="button"
+                      id="income-month-next"
+                      aria-label="Следующий месяц"
+                      class="w-7 h-7 rounded-md flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-white transition cursor-pointer"
+                    >
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="income-all-months-btn"
+                    class="px-2.5 py-1.5 rounded-lg bg-[#F5F6F8] text-xs font-medium text-neutral-600 hover:bg-neutral-200/70 transition whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Все месяцы
+                  </button>
+                </div>
+
+                <div class="inline-flex items-center gap-1.5 bg-[#DCFCE7] rounded-lg px-2.5 py-1.5 whitespace-nowrap shrink-0">
+                  <span id="income-filter-total-label" class="text-xs font-medium text-[#15803D]">Итого:</span>
+                  <span id="income-filter-total" class="text-xs font-medium text-[#166534] tabular-nums">0 Br</span>
+                </div>
+              </div>
+
+              <!-- Entries Container -->
+              <div id="income-list" class="pt-3 space-y-1 flex-1"></div>
+
+              <!-- Empty State -->
+              <div id="income-empty" class="hidden flex-1 flex-col items-center justify-center py-8 px-6 text-center">
+                <div class="w-11 h-11 rounded-full bg-[#F5F6F8] text-neutral-400 flex items-center justify-center mb-3">
+                  <i data-lucide="inbox" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-normal text-neutral-500">Поступлений нет</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 2: Учёт долгов -->
+        <section id="panel-debts" role="tabpanel" class="tab-panel hidden w-full min-w-0 max-w-full space-y-2.5">
+          <!-- Focal Hero Banner: Remaining debts -->
+          <div class="relative overflow-hidden rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] bg-white p-6 min-h-[144px] sm:min-h-[168px] flex flex-col justify-center w-full min-w-0 max-w-full">
+            <img
+              src="./banner-debts.jpg"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover object-[20%_center] sm:object-center pointer-events-none select-none"
+            >
+            <div class="relative z-10 min-w-0 max-w-full sm:max-w-[55%] flex flex-col items-start">
+              <span class="text-sm font-normal text-neutral-600 mb-1.5">Остаток всех долгов</span>
+              <div id="kpi-debts-total" class="text-[28px] sm:text-[36px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums whitespace-nowrap max-w-full">
+                0 Br
+              </div>
+              <span
+                id="kpi-debts-sub"
+                class="hero-glass-badge mt-3 inline-flex items-center rounded-lg bg-white/40 backdrop-blur-md border border-white/50 px-2.5 py-1 text-xs font-medium text-neutral-900 w-fit"
+              >
+                Долгов нет
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+            <!-- Left Column (lg:col-span-5, gap-2.5) -->
+            <div class="min-w-0 lg:col-span-5 flex flex-col gap-2.5">
+
+              <!-- Bento Card: Add / Edit Debt Form -->
+              <div class="bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+                <div id="debt-form-header" class="hidden items-center justify-between mb-3">
+                  <h2 id="debt-form-title" class="text-sm font-medium text-neutral-900 flex items-center gap-2">
+                    <i data-lucide="pencil" class="w-4 h-4 text-neutral-900"></i>
+                    <span>Редактировать долг</span>
+                  </h2>
+                  <button
+                    type="button"
+                    id="debt-cancel-edit"
+                    class="text-xs font-medium text-neutral-500 hover:text-neutral-900 px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-neutral-200/70 transition-colors cursor-pointer"
+                  >
+                    Отмена
+                  </button>
+                </div>
+
+                <input type="hidden" id="debt-edit-id" value="">
+
+                <form id="debt-form" class="flex flex-col gap-2.5">
+                  <!-- Creditor -->
+                  <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                    <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                      <i data-lucide="user" class="w-4 h-4"></i>
+                    </div>
+                    <input
+                      type="text"
+                      id="debt-creditor"
+                      aria-label="Кому должен"
+                      maxlength="120"
+                      placeholder="Кому должен"
+                      required
+                      class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                    >
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <!-- Merged Debt Amount + Custom Currency Popover -->
+                    <div class="sm:col-span-7 relative" id="debt-currency-picker-wrapper">
+                      <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                        <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                          <i data-lucide="banknote" class="w-4 h-4"></i>
+                        </div>
+                        <input
+                          type="number"
+                          id="debt-amount"
+                          aria-label="Сумма долга"
+                          step="0.01"
+                          min="0.01"
+                          placeholder="Сумма долга"
+                          required
+                          class="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm font-normal text-neutral-900 tabular-nums placeholder:text-neutral-400 focus:outline-none"
+                        >
+                        <button
+                          type="button"
+                          id="debt-currency-trigger"
+                          aria-label="Выбрать валюту долга"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                          class="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-3.5 py-2.5 text-sm font-normal text-neutral-900 hover:text-neutral-600 focus:outline-none transition cursor-pointer"
+                        >
+                          <span id="debt-currency-display">Br</span>
+                          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-neutral-400"></i>
+                        </button>
+
+                        <select id="debt-currency" aria-hidden="true" tabindex="-1" class="sr-only">
+                          <option value="BYN">Br</option>
+                          <option value="RUB">₽</option>
+                          <option value="USD">$</option>
+                        </select>
+                      </div>
+
+                      <!-- Custom Currency Popover -->
+                      <div
+                        id="debt-currency-popover"
+                        role="listbox"
+                        aria-label="Валюта долга"
+                        class="hidden flex-col gap-1 absolute right-0 top-full mt-2 w-[88px] bg-white rounded-2xl p-1.5 shadow-lg border border-black/[0.05] z-40"
+                      >
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="true"
+                          data-debt-currency-option="BYN"
+                          class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                        >
+                          Br
+                        </button>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="false"
+                          data-debt-currency-option="RUB"
+                          class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                        >
+                          ₽
+                        </button>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="false"
+                          data-debt-currency-option="USD"
+                          class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                        >
+                          $
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Optional Deadline (Custom Calendar) -->
+                    <div class="sm:col-span-5 relative" id="debt-deadline-wrapper">
+                      <input type="hidden" id="debt-deadline" value="">
+                      <div class="flex items-center rounded-[14px] bg-[#F5F6F8] hover:bg-neutral-200/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                        <button
+                          type="button"
+                          id="debt-deadline-trigger"
+                          aria-label="Выбрать дедлайн"
+                          aria-haspopup="dialog"
+                          aria-expanded="false"
+                          class="flex-1 min-w-0 flex items-center gap-2 pl-3.5 pr-2 py-2.5 text-sm font-normal text-neutral-400 focus:outline-none cursor-pointer"
+                        >
+                          <i data-lucide="calendar" class="w-4 h-4 text-neutral-400 shrink-0"></i>
+                          <span id="debt-deadline-display" class="truncate tabular-nums">Дедлайн</span>
+                        </button>
+                        <button
+                          type="button"
+                          id="debt-deadline-clear"
+                          aria-label="Очистить дедлайн"
+                          title="Очистить дедлайн"
+                          class="hidden pr-2.5 pl-1 py-2.5 text-neutral-400 hover:text-neutral-900 transition cursor-pointer shrink-0"
+                        >
+                          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Comment -->
+                  <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                    <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                      <i data-lucide="message-square" class="w-4 h-4"></i>
+                    </div>
+                    <input
+                      type="text"
+                      id="debt-comment"
+                      aria-label="Комментарий"
+                      maxlength="240"
+                      placeholder="Комментарий"
+                      class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                    >
+                  </div>
+
+                  <!-- Black Capsule Submit Button -->
+                  <div class="pt-0.5">
+                    <button
+                      type="submit"
+                      id="debt-submit-btn"
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 hover:bg-neutral-800 active:bg-black text-white font-medium text-sm px-5 py-2.5 transition cursor-pointer"
+                    >
+                      <i data-lucide="check" class="w-4 h-4"></i>
+                      <span>Добавить долг</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Bento Card: Overall Debt Progress -->
+              <div class="bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <span class="text-sm font-normal text-neutral-500">Общий прогресс</span>
+                  <span id="debt-overall-percent" class="text-sm font-medium text-neutral-900 tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-neutral-100 overflow-hidden">
+                  <div
+                    id="debt-overall-bar"
+                    style="width: 0%"
+                    class="h-full rounded-full bg-[#22C55E] transition-all duration-300"
+                  ></div>
+                </div>
+                <p id="debt-overall-sub" class="text-xs font-normal text-neutral-400 mt-3 tabular-nums">
+                  Долгов пока нет
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Column (lg:col-span-7): Stretched Bento Card for Active & Closed Debts -->
+            <div class="min-w-0 lg:col-span-7 h-full flex flex-col bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <!-- Active Debts List -->
+              <div id="debt-active-list" class="space-y-3 flex-1"></div>
+
+              <!-- Empty State -->
+              <div id="debt-empty" class="hidden flex-1 flex-col items-center justify-center py-8 px-6 text-center">
+                <div class="w-11 h-11 rounded-full bg-[#F5F6F8] text-neutral-400 flex items-center justify-center mb-3">
+                  <i data-lucide="scale" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-normal text-neutral-500">Активных долгов нет</p>
+              </div>
+
+              <!-- Collapsible Closed Debts Section -->
+              <div id="debt-closed-section" class="hidden mt-4 pt-4 border-t border-neutral-100">
+                <button
+                  type="button"
+                  id="debt-closed-toggle"
+                  aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-3 py-1.5 text-left text-xs font-medium text-neutral-500 hover:text-neutral-900 transition cursor-pointer"
+                >
+                  <span class="inline-flex items-center gap-2">
+                    <span>Закрытые долги</span>
+                    <span id="debt-closed-count" class="inline-flex items-center rounded-lg bg-[#DCFCE7] px-2 py-0.5 text-xs font-medium text-[#15803D] tabular-nums">0</span>
+                  </span>
+                  <i id="debt-closed-chevron" data-lucide="chevron-down" class="w-4 h-4 text-neutral-400 transition-transform"></i>
+                </button>
+                <div id="debt-closed-list" class="hidden mt-3 space-y-2.5"></div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 3: Планирование -->
+        <section id="panel-planning" role="tabpanel" class="tab-panel hidden w-full min-w-0 max-w-full space-y-2.5">
+          <!-- Focal Hero Banner: Free plan -->
+          <div class="relative overflow-hidden rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] bg-white p-6 min-h-[144px] sm:min-h-[168px] flex flex-col justify-center w-full min-w-0 max-w-full">
+            <img
+              src="./banner-plan.jpg"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover object-[20%_center] sm:object-center pointer-events-none select-none"
+            >
+            <div class="relative z-10 min-w-0 max-w-full sm:max-w-[55%] flex flex-col items-start">
+              <span class="text-sm font-normal text-neutral-600 mb-1.5">Свободный план</span>
+              <div id="kpi-free-plan" class="text-[28px] sm:text-[36px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums whitespace-nowrap max-w-full">
+                —
+              </div>
+              <span
+                id="kpi-free-plan-sub"
+                class="hero-glass-badge mt-3 inline-flex items-center rounded-lg bg-white/40 backdrop-blur-md border border-white/50 px-2.5 py-1 text-xs font-medium text-neutral-900 w-fit"
+              >
+                План не задан
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+            <!-- Left Column (lg:col-span-5, gap-2.5) -->
+            <div class="min-w-0 lg:col-span-5 flex flex-col gap-2.5">
+
+              <!-- Bento Card: Add / Edit Plan Goal or Expense -->
+              <div class="bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+                <div id="plan-form-header" class="hidden items-center justify-between mb-3">
+                  <h2 id="plan-form-title" class="text-sm font-medium text-neutral-900 flex items-center gap-2">
+                    <i data-lucide="pencil" class="w-4 h-4 text-neutral-900"></i>
+                    <span>Редактировать позицию</span>
+                  </h2>
+                  <button
+                    type="button"
+                    id="plan-cancel-edit"
+                    class="text-xs font-medium text-neutral-500 hover:text-neutral-900 px-2.5 py-1 rounded-lg bg-[#F5F6F8] hover:bg-neutral-200/70 transition-colors cursor-pointer"
+                  >
+                    Отмена
+                  </button>
+                </div>
+
+                <input type="hidden" id="plan-edit-id" value="">
+
+                <form id="plan-form" class="flex flex-col gap-2.5">
+                  <!-- Title -->
+                  <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                    <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                      <i data-lucide="target" class="w-4 h-4"></i>
+                    </div>
+                    <input
+                      type="text"
+                      id="plan-title"
+                      aria-label="Название цели или траты"
+                      maxlength="120"
+                      placeholder="Например: Аренда, Долг, Отложить"
+                      required
+                      class="w-full min-w-0 bg-transparent px-3 py-2.5 text-sm font-normal text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                    >
+                  </div>
+
+                  <!-- Merged Plan Amount + Custom Currency Popover -->
+                  <div class="relative" id="plan-currency-picker-wrapper">
+                    <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                      <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                        <i data-lucide="banknote" class="w-4 h-4"></i>
+                      </div>
+                      <input
+                        type="number"
+                        id="plan-amount"
+                        aria-label="Плановая сумма"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="0"
+                        required
+                        class="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm font-normal text-neutral-900 tabular-nums placeholder:text-neutral-400 focus:outline-none"
+                      >
+                      <button
+                        type="button"
+                        id="plan-currency-trigger"
+                        aria-label="Выбрать валюту позиции"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        class="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-3.5 py-2.5 text-sm font-normal text-neutral-900 hover:text-neutral-600 focus:outline-none transition cursor-pointer"
+                      >
+                        <span id="plan-currency-display">Br</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-neutral-400"></i>
+                      </button>
+
+                      <select id="plan-currency" aria-hidden="true" tabindex="-1" class="sr-only">
+                        <option value="BYN">Br</option>
+                        <option value="RUB">₽</option>
+                        <option value="USD">$</option>
+                      </select>
+                    </div>
+
+                    <!-- Custom Currency Popover -->
+                    <div
+                      id="plan-currency-popover"
+                      role="listbox"
+                      aria-label="Валюта позиции"
+                      class="hidden flex-col gap-1 absolute right-0 top-full mt-2 w-[88px] bg-white rounded-2xl p-1.5 shadow-lg border border-black/[0.05] z-40"
+                    >
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="true"
+                        data-plan-currency-option="BYN"
+                        class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                      >
+                        Br
+                      </button>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="false"
+                        data-plan-currency-option="RUB"
+                        class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                      >
+                        ₽
+                      </button>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="false"
+                        data-plan-currency-option="USD"
+                        class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                      >
+                        $
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Black Capsule Submit Button -->
+                  <div class="pt-0.5">
+                    <button
+                      type="submit"
+                      id="plan-submit-btn"
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 hover:bg-neutral-800 active:bg-black text-white font-medium text-sm px-5 py-2.5 transition cursor-pointer"
+                    >
+                      <i data-lucide="check" class="w-4 h-4"></i>
+                      <span>Добавить в план</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Bento Card: Monthly Benchmark & Summary -->
+              <div class="bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6 flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm font-normal text-neutral-500">Ориентир и сводка месяца</span>
+                  <span id="plan-summary-percent" class="text-xs font-medium text-neutral-600 tabular-nums">0%</span>
+                </div>
+
+                <!-- Expected Income Input + Custom Currency Popover -->
+                <div class="relative" id="plan-expected-currency-wrapper">
+                  <div class="flex items-center rounded-[14px] bg-[#F5F6F8] focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-900/15 transition">
+                    <div class="pl-3.5 text-neutral-400 shrink-0 flex items-center">
+                      <i data-lucide="trending-up" class="w-4 h-4"></i>
+                    </div>
+                    <input
+                      type="number"
+                      id="plan-expected-income"
+                      aria-label="Ожидаемый доход на месяц"
+                      step="0.01"
+                      min="0"
+                      placeholder="Ожидаемый доход на месяц"
+                      class="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm font-normal text-neutral-900 tabular-nums placeholder:text-neutral-400 focus:outline-none"
+                    >
+                    <button
+                      type="button"
+                      id="plan-expected-currency-trigger"
+                      aria-label="Выбрать валюту ожидаемого дохода"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      class="shrink-0 inline-flex items-center gap-1.5 pl-2.5 pr-3.5 py-2.5 text-sm font-normal text-neutral-900 hover:text-neutral-600 focus:outline-none transition cursor-pointer"
+                    >
+                      <span id="plan-expected-currency-display">Br</span>
+                      <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-neutral-400"></i>
+                    </button>
+
+                    <select id="plan-expected-currency" aria-hidden="true" tabindex="-1" class="sr-only">
+                      <option value="BYN">Br</option>
+                      <option value="RUB">₽</option>
+                      <option value="USD">$</option>
+                    </select>
+                  </div>
+
+                  <!-- Custom Expected Currency Popover -->
+                  <div
+                    id="plan-expected-currency-popover"
+                    role="listbox"
+                    aria-label="Валюта ожидаемого дохода"
+                    class="hidden flex-col gap-1 absolute right-0 top-full mt-2 w-[88px] bg-white rounded-2xl p-1.5 shadow-lg border border-black/[0.05] z-40"
+                  >
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected="true"
+                      data-plan-expected-currency-option="BYN"
+                      class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                    >
+                      Br
+                    </button>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      data-plan-expected-currency-option="RUB"
+                      class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                    >
+                      ₽
+                    </button>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      data-plan-expected-currency-option="USD"
+                      class="w-full rounded-xl px-3 py-1.5 text-sm font-normal text-left transition cursor-pointer"
+                    >
+                      $
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 3 Clean Reconciliation Lines -->
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-normal text-neutral-500">Запланировано</span>
+                    <span id="plan-summary-planned" class="text-sm font-medium text-neutral-900 tabular-nums">0 Br</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-normal text-neutral-500">Уже заработано</span>
+                    <span id="plan-summary-earned" class="text-sm font-medium text-neutral-900 tabular-nums">0 Br</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-3 pt-2 border-t border-neutral-100">
+                    <span id="plan-summary-diff-label" class="text-sm font-normal text-neutral-500">Осталось дозаработать</span>
+                    <span id="plan-summary-diff" class="text-sm font-medium text-neutral-900 tabular-nums">0 Br</span>
+                  </div>
+                </div>
+
+                <!-- Plan Completion Progress Bar -->
+                <div>
+                  <div class="w-full h-2 rounded-full bg-neutral-100 overflow-hidden">
+                    <div
+                      id="plan-summary-bar"
+                      style="width: 0%"
+                      class="h-full rounded-full bg-[#22C55E] transition-all duration-300"
+                    ></div>
+                  </div>
+                  <p id="plan-summary-expected-hint" class="hidden text-xs font-normal text-neutral-400 mt-2.5 tabular-nums"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column (lg:col-span-7): Stretched Bento Card for Monthly Plan List -->
+            <div class="min-w-0 max-w-full lg:col-span-7 h-full flex flex-col bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <!-- Responsive Header & Month Switcher -->
+              <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-neutral-100 min-w-0 max-w-full">
+                <div class="inline-flex items-center rounded-lg bg-[#F5F6F8] p-0.5 shrink-0 max-w-full">
+                  <button
+                    type="button"
+                    id="plan-month-prev"
+                    aria-label="Предыдущий месяц"
+                    class="w-7 h-7 rounded-md flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-white transition cursor-pointer"
+                  >
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <span
+                    id="plan-month-label"
+                    class="px-1.5 sm:px-2 text-xs font-medium text-neutral-700 min-w-[96px] sm:min-w-[104px] text-center whitespace-nowrap select-none"
+                  >
+                    Декабрь 2026
+                  </span>
+                  <button
+                    type="button"
+                    id="plan-month-next"
+                    aria-label="Следующий месяц"
+                    class="w-7 h-7 rounded-md flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-white transition cursor-pointer"
+                  >
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div class="inline-flex items-center gap-1.5 bg-[#F5F6F8] rounded-lg px-2.5 py-1.5 whitespace-nowrap shrink-0">
+                  <span class="text-xs font-medium text-neutral-500">План:</span>
+                  <span id="plan-list-total" class="text-xs font-medium text-neutral-900 tabular-nums">0 Br</span>
+                </div>
+              </div>
+
+              <!-- Plan Items Container -->
+              <div id="plan-list" class="pt-3 space-y-1 flex-1 min-w-0 max-w-full"></div>
+
+              <!-- Empty State -->
+              <div id="plan-empty" class="hidden flex-1 flex-col items-center justify-center py-8 px-6 text-center">
+                <div class="w-11 h-11 rounded-full bg-[#F5F6F8] text-neutral-400 flex items-center justify-center mb-3">
+                  <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-normal text-neutral-500">План на этот месяц пуст</p>
+                <button
+                  type="button"
+                  id="plan-copy-prev-btn"
+                  class="hidden mt-3 items-center gap-1.5 rounded-lg bg-[#F5F6F8] hover:bg-neutral-200/70 px-3 py-1.5 text-xs font-medium text-neutral-700 transition cursor-pointer"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span id="plan-copy-prev-label">Скопировать план с прошлого месяца</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 4: Статистика -->
+        <section id="panel-stats" role="tabpanel" class="tab-panel hidden w-full min-w-0 max-w-full space-y-2.5">
+          <!-- Period Filter Switcher -->
+          <div class="flex flex-wrap items-center justify-between gap-3 max-w-full">
+            <div
+              id="stats-period-switcher"
+              role="radiogroup"
+              aria-label="Период статистики"
+              class="inline-flex flex-wrap items-center rounded-xl bg-white p-1 border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] max-w-full"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-stats-period="month"
+                class="seg-pill-btn rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer"
+              >
+                Этот месяц
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-stats-period="year"
+                class="seg-pill-btn rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer"
+              >
+                Этот год
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                data-stats-period="all"
+                class="seg-pill-btn active rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer"
+              >
+                Всё время
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 1: 6-Month Dynamics + Semi-Circular Segmented Progress -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+            <!-- Left Card (lg:col-span-7): 6-Month Income Dynamics -->
+            <div class="min-w-0 max-w-full lg:col-span-7 h-full flex flex-col justify-between bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <div class="flex items-start justify-between gap-3 mb-5 min-w-0">
+                <div class="min-w-0">
+                  <span class="text-sm font-normal text-neutral-500 block">Динамика по месяцам</span>
+                  <div id="stats-6m-total" class="text-[22px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums mt-1">
+                    0 Br
+                  </div>
+                </div>
+                <span class="text-xs font-normal text-neutral-400 shrink-0">6 месяцев</span>
+              </div>
+
+              <div id="stats-monthly-chart" class="grid grid-cols-6 gap-1.5 sm:gap-3 items-end h-[146px] w-full min-w-0"></div>
+            </div>
+
+            <!-- Right Card (lg:col-span-5): Segmented Semi-Circular Gauge -->
+            <div class="min-w-0 max-w-full lg:col-span-5 h-full flex flex-col justify-between bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-2 min-w-0">
+                <span class="text-sm font-normal text-neutral-500">Прогресс</span>
+
+                <div
+                  id="stats-progress-switcher"
+                  role="radiogroup"
+                  aria-label="Источник прогресса"
+                  class="inline-flex items-center rounded-lg bg-[#F5F6F8] p-0.5"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="true"
+                    data-stats-progress="plan"
+                    class="seg-pill-btn active rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer"
+                  >
+                    План
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    data-stats-progress="debts"
+                    class="seg-pill-btn rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer"
+                  >
+                    Долги
+                  </button>
+                </div>
+              </div>
+
+              <!-- 180-deg Segmented SVG Arc (20 segments) -->
+              <div class="relative w-full max-w-[260px] mx-auto my-1">
+                <svg
+                  id="stats-gauge-svg"
+                  viewBox="0 0 260 136"
+                  class="w-full h-auto block"
+                  aria-hidden="true"
+                ></svg>
+                <div class="absolute inset-x-0 bottom-1 flex flex-col items-center text-center pointer-events-none">
+                  <span id="stats-gauge-percent" class="text-[28px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums">
+                    0%
+                  </span>
+                  <span id="stats-gauge-label" class="text-xs font-normal text-neutral-500 mt-0.5">
+                    План закрыт
+                  </span>
+                </div>
+              </div>
+
+              <p id="stats-gauge-meta" class="text-xs font-normal text-neutral-400 text-center tabular-nums mt-2">
+                0 Br / 0 Br
+              </p>
+            </div>
+          </div>
+
+          <!-- Row 2: Income by Sources + Key Numbers 2x2 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+            <!-- Left Card (lg:col-span-7, h-full): Incomes by Source/Client -->
+            <div class="min-w-0 lg:col-span-7 h-full flex flex-col bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="text-sm font-normal text-neutral-500">Поступления по источникам</span>
+                <span id="stats-sources-count" class="text-xs font-normal text-neutral-400 tabular-nums"></span>
+              </div>
+
+              <div id="stats-sources-list" class="space-y-3.5 flex-1"></div>
+
+              <div id="stats-sources-empty" class="hidden flex-1 flex-col items-center justify-center py-8 px-6 text-center">
+                <div class="w-11 h-11 rounded-full bg-[#F5F6F8] text-neutral-400 flex items-center justify-center mb-3">
+                  <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-normal text-neutral-500">Поступлений за период нет</p>
+              </div>
+            </div>
+
+            <!-- Right Card (lg:col-span-5, h-full): Key Numbers 2x2 -->
+            <div class="min-w-0 lg:col-span-5 h-full flex flex-col bg-white rounded-[20px] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-6">
+              <div class="mb-4">
+                <span class="text-sm font-normal text-neutral-500">Ключевые цифры</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
+                <!-- 1. Total Earned -->
+                <div class="min-w-0 bg-[#F5F6F8] rounded-[14px] p-4 flex flex-col justify-between">
+                  <span class="text-xs font-normal text-neutral-500">Всего заработано</span>
+                  <div class="mt-3 min-w-0">
+                    <div id="stats-kpi-total" class="text-[22px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums">
+                      0 Br
+                    </div>
+                    <p id="stats-kpi-total-sub" class="text-xs font-normal text-neutral-400 mt-1 tabular-nums">0 оплат</p>
+                  </div>
+                </div>
+
+                <!-- 2. Average Check -->
+                <div class="min-w-0 bg-[#F5F6F8] rounded-[14px] p-4 flex flex-col justify-between">
+                  <span class="text-xs font-normal text-neutral-500">Средний чек</span>
+                  <div class="mt-3 min-w-0">
+                    <div id="stats-kpi-avg" class="text-[22px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums">
+                      —
+                    </div>
+                    <p class="text-xs font-normal text-neutral-400 mt-1">За 1 поступление</p>
+                  </div>
+                </div>
+
+                <!-- 3. Best Month (All time) -->
+                <div class="min-w-0 bg-[#F5F6F8] rounded-[14px] p-4 flex flex-col justify-between">
+                  <span class="text-xs font-normal text-neutral-500">Лучший месяц</span>
+                  <div class="mt-3 min-w-0">
+                    <div id="stats-kpi-best-month" class="text-[22px] leading-tight font-semibold tracking-tight text-neutral-900 tabular-nums">
+                      —
+                    </div>
+                    <p id="stats-kpi-best-month-sub" class="text-xs font-normal text-neutral-400 mt-1">Нет данных</p>
+                  </div>
+                </div>
+
+                <!-- 4. Top Client -->
+                <div class="min-w-0 bg-[#F5F6F8] rounded-[14px] p-4 flex flex-col justify-between">
+                  <span class="text-xs font-normal text-neutral-500">Топ-клиент</span>
+                  <div class="mt-3 min-w-0">
+                    <div id="stats-kpi-top-client" class="text-sm font-medium text-neutral-900 truncate">
+                      —
+                    </div>
+                    <p id="stats-kpi-top-client-sub" class="text-xs font-normal text-neutral-400 mt-1 tabular-nums">Нет данных</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  </div><!-- /#app-shell -->
+
+  <!-- Shared Custom Calendar Popover -->
+  <div
+    id="date-picker-popover"
+    role="dialog"
+    aria-label="Календарь"
+    class="hidden fixed w-[280px] max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-lg border border-black/[0.05] p-3.5 z-50"
+  >
+    <div class="flex items-center justify-between mb-3">
+      <button
+        type="button"
+        id="dp-prev-month"
+        aria-label="Предыдущий месяц"
+        class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-[#F5F6F8] transition cursor-pointer"
+      >
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <span id="dp-month-label" class="text-xs font-medium text-neutral-900"></span>
+      <button
+        type="button"
+        id="dp-next-month"
+        aria-label="Следующий месяц"
+        class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-[#F5F6F8] transition cursor-pointer"
+      >
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-7 gap-1 mb-1.5 text-center">
+      <span class="text-xs font-normal text-neutral-400 py-1">Пн</span>
+      <span class="text-xs font-normal text-neutral-400 py-1">Вт</span>
+      <span class="text-xs font-normal text-neutral-400 py-1">Ср</span>
+      <span class="text-xs font-normal text-neutral-400 py-1">Чт</span>
+      <span class="text-xs font-normal text-neutral-400 py-1">Пт</span>
+      <span class="text-xs font-normal text-neutral-400 py-1">Сб</span>
+      <span class="text-xs font-normal text-neutral-400 py-1">Вс</span>
+    </div>
+
+    <div id="dp-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+
+    <div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center gap-1.5">
+      <button
+        type="button"
+        id="dp-today-btn"
+        class="flex-1 py-1.5 rounded-lg text-xs font-medium text-neutral-700 hover:bg-[#F5F6F8] hover:text-neutral-900 transition cursor-pointer"
+      >
+        Сегодня
+      </button>
+      <button
+        type="button"
+        id="dp-clear-btn"
+        class="hidden flex-1 py-1.5 rounded-lg text-xs font-medium text-neutral-500 hover:bg-[#F5F6F8] hover:text-neutral-900 transition cursor-pointer"
+      >
+        Очистить
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Tooltip for Daily Activity Bars -->
+  <div
+    id="activity-tooltip"
+    role="tooltip"
+    class="pointer-events-none fixed z-50 hidden -translate-x-1/2 -translate-y-full rounded-xl bg-neutral-900 px-3 py-2 text-xs font-normal text-white shadow-lg max-w-[calc(100vw-24px)] sm:max-w-[240px]"
+  ></div>
+
+  <!-- Non-intrusive Dark Capsule Toast Notification -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50 hidden rounded-full bg-neutral-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg max-w-[calc(100vw-2rem)] truncate"
+  ></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
